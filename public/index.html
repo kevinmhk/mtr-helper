@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTR Helper - Hong Kong</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; }
+        .header { text-align: center; color: #d42c2c; margin-bottom: 30px; }
+        .chat-container { border: 1px solid #ddd; border-radius: 10px; padding: 20px; }
+        .input-group { margin: 15px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+        button { background: #d42c2c; color: white; padding: 12px 24px; border: none; border-radius: 5px; cursor: pointer; margin: 10px 0; }
+        button:hover { background: #b02525; }
+        .result { margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 5px; }
+        .alternative { margin: 10px 0; padding: 10px; background: white; border-left: 4px solid #d42c2c; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚇 MTR Helper</h1>
+        <p>Find alternative routes during MTR disruptions</p>
+    </div>
+
+    <div class="chat-container">
+        <div class="input-group">
+            <label>Quick Query (Natural Language):</label>
+            <textarea id="query" placeholder="e.g., Central to Tsim Sha Tsui, Island Line is down" rows="3"></textarea>
+        </div>
+
+        <div class="input-group">
+            <label>From Station:</label>
+            <select id="origin">
+                <option value="">Select origin</option>
+                <option value="Central">Central</option>
+                <option value="Admiralty">Admiralty</option>
+                <option value="Tsim Sha Tsui">Tsim Sha Tsui</option>
+                <option value="Mong Kok">Mong Kok</option>
+                <option value="Causeway Bay">Causeway Bay</option>
+                <option value="Airport">Airport</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>To Station:</label>
+            <select id="destination">
+                <option value="">Select destination</option>
+                <option value="Central">Central</option>
+                <option value="Admiralty">Admiralty</option>
+                <option value="Tsim Sha Tsui">Tsim Sha Tsui</option>
+                <option value="Mong Kok">Mong Kok</option>
+                <option value="Causeway Bay">Causeway Bay</option>
+                <option value="Airport">Airport</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>Disrupted Line:</label>
+            <select id="disruptedLine">
+                <option value="">Select disrupted line</option>
+                <option value="Island">Island Line</option>
+                <option value="Tsuen Wan">Tsuen Wan Line</option>
+                <option value="Kwun Tong">Kwun Tong Line</option>
+                <option value="Airport Express">Airport Express</option>
+            </select>
+        </div>
+
+        <button onclick="findAlternatives()">Find Alternative Routes</button>
+
+        <div id="result" class="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        async function findAlternatives() {
+            const query = document.getElementById('query').value;
+            const origin = document.getElementById('origin').value;
+            const destination = document.getElementById('destination').value;
+            const disruptedLine = document.getElementById('disruptedLine').value;
+
+            if (!query && (!origin || !destination)) {
+                alert('Please enter a query or select origin and destination stations');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/route', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query, origin, destination, disruptedLine })
+                });
+
+                const data = await response.json();
+                displayResults(data);
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error finding alternatives. Please try again.');
+            }
+        }
+
+        function displayResults(data) {
+            const resultDiv = document.getElementById('result');
+            
+            let html = `<h3>Route: ${data.origin} → ${data.destination}</h3>`;
+            if (data.disruptedLine) {
+                html += `<p><strong>Disrupted:</strong> ${data.disruptedLine} Line</p>`;
+            }
+            html += '<h4>Alternative Options:</h4>';
+
+            if (Array.isArray(data.alternatives)) {
+                data.alternatives.forEach((alt, index) => {
+                    html += `<div class="alternative">${index + 1}. ${alt}</div>`;
+                });
+            } else {
+                html += `<div class="alternative">${data.alternatives}</div>`;
+            }
+
+            resultDiv.innerHTML = html;
+            resultDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
