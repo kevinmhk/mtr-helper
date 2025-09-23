@@ -105,14 +105,18 @@
             if (data.disruptedLine) {
                 html += `<p><strong>Disrupted:</strong> ${data.disruptedLine} Line</p>`;
             }
-            html += '<h4>Alternative Options:</h4>';
+            if (data.powered_by) {
+                html += `<p><em>Powered by ${data.powered_by}</em></p>`;
+            }
+            html += '<h4>AI-Generated Route Suggestions:</h4>';
 
-            if (Array.isArray(data.alternatives)) {
+            if (typeof data.alternatives === 'string') {
+                // Amazon Q returns formatted text response
+                html += `<div class="alternative">${data.alternatives.replace(/\n/g, '<br>')}</div>`;
+            } else if (Array.isArray(data.alternatives)) {
                 data.alternatives.forEach((alt, index) => {
                     html += `<div class="alternative">${index + 1}. ${alt}</div>`;
                 });
-            } else {
-                html += `<div class="alternative">${data.alternatives}</div>`;
             }
 
             resultDiv.innerHTML = html;
