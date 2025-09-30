@@ -1,12 +1,21 @@
-# Amazon Q Integration Setup
+# Amazon Nova Lite Integration Setup
 
 ## Prerequisites
 1. AWS Account with Bedrock access
 2. IAM user with Bedrock permissions
+3. Model access to Amazon Nova Lite
 
 ## Setup Steps
 
-### 1. Create AWS IAM User and Get Access Keys
+### 1. Request Model Access in Amazon Bedrock
+1. Go to AWS Console → Amazon Bedrock → Model access
+2. Click "Request model access"
+3. Find "Amazon Nova Lite" in the list
+4. Click "Request access" for Amazon Nova Lite
+5. Wait for approval (usually instant for Nova models)
+6. Verify status shows "Access granted"
+
+### 2. Create AWS IAM User and Get Access Keys
 
 #### Step 1: Create IAM User
 1. Go to AWS Console → IAM → Users
@@ -29,12 +38,12 @@
             "Action": [
                 "bedrock:InvokeModel"
             ],
-            "Resource": "arn:aws:bedrock:*::foundation-model/anthropic.claude-3-sonnet-20240229-v1:0"
+            "Resource": "arn:aws:bedrock:*::foundation-model/amazon.nova-lite-v1:0"
         }
     ]
 }
 ```
-5. Name it "BedrockInvokePolicy"
+5. Name it "BedrockNovaInvokePolicy"
 6. Create policy
 7. Go back and attach this policy to your user
 
@@ -45,7 +54,7 @@
 4. Copy the **Access Key ID** and **Secret Access Key**
 5. **Important**: The secret key is only shown once - save it immediately
 
-### 2. Configure Environment Variables
+### 3. Configure Environment Variables
 ```bash
 # Copy environment template
 cp .env.example .env
@@ -54,16 +63,16 @@ cp .env.example .env
 AWS_ACCESS_KEY_ID=AKIA...your_key_here
 AWS_SECRET_ACCESS_KEY=abc123...your_secret_here
 AWS_REGION=us-east-1
-BEDROCK_MODEL_ID=anthropic.claude-3-sonnet-20240229-v1:0
+BEDROCK_MODEL_ID=amazon.nova-lite-v1:0
 ```
 
-### 3. Install and Run
+### 4. Install and Run
 ```bash
 npm install
 npm run dev
 ```
 
-### 4. Test Amazon Q Integration
+### 5. Test Amazon Nova Lite Integration
 - Open http://localhost:3000
 - Try: "Central to Tsim Sha Tsui, Island Line is down"
 - Should get AI-powered route suggestions
@@ -78,4 +87,5 @@ npm run dev
 - Check AWS credentials are correct
 - Ensure Bedrock is available in your region (us-east-1 recommended)
 - Verify IAM permissions for Bedrock access
-- Check if Claude model is available in your AWS account
+- **Check if Amazon Nova Lite model access is granted in Bedrock console**
+- Verify model ID is correct: `amazon.nova-lite-v1:0`
