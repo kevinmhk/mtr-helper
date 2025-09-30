@@ -9,7 +9,7 @@ class AmazonQService {
         secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
       }
     });
-    this.modelId = process.env.BEDROCK_MODEL_ID || 'anthropic.claude-3-sonnet-20240229-v1:0';
+    this.modelId = process.env.BEDROCK_MODEL_ID || 'amazon.nova-lite-v1:0';
   }
 
   async getRouteAlternatives(origin, destination, disruptedLine) {
@@ -41,13 +41,11 @@ Format as a clear, concise response.`;
       const command = new InvokeModelCommand({
         modelId: this.modelId,
         body: JSON.stringify({
-          anthropic_version: "bedrock-2023-05-31",
-          max_tokens: 500,
-          system: systemPrompt,
+          system: [{ text: systemPrompt }],
           messages: [
             {
               role: "user",
-              content: userPrompt
+              content: [{ text: userPrompt }]
             }
           ]
         }),
@@ -58,7 +56,7 @@ Format as a clear, concise response.`;
       const response = await this.client.send(command);
       const responseBody = JSON.parse(new TextDecoder().decode(response.body));
       
-      return responseBody.content[0].text;
+      return responseBody.output.message.content[0].text;
     } catch (error) {
       console.error('Amazon Q API Error:', error);
       return this.getFallbackResponse(origin, destination, disruptedLine);
